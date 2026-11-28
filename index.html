@@ -102,8 +102,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .st{background:#eeeefa;color:var(--marinho);font-weight:600;font-size:.8125rem;border-radius:999px;padding:6px 14px;margin-bottom:6px;white-space:nowrap}
 .rk{margin-top:14px;padding-left:12px;border-left:3px solid #f2c94c}
 .rk summary{cursor:pointer;color:var(--marinho)}
+.rk.lkx{border-left-color:var(--marinho)}
+.rk .lkr{margin:10px 0 0}
 .add{margin-top:14px}
-.lk{margin-bottom:8px;align-items:center}
+.lkr{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:end;margin-bottom:10px}
+@media (max-width:600px){.lkr{grid-template-columns:1fr}}
 .rk .r{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-top:10px}
 @media (max-width:600px){.rk .r{grid-template-columns:1fr}.hero{padding:22px 20px}h1{font-size:1.4rem}section{padding:18px}}
 .bar{height:10px;background:var(--linha);border-radius:5px;overflow:hidden;margin:6px 0}
@@ -211,8 +214,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class='fig' aria-hidden='true'><strong>75 / 90 min</strong> <span class='hint wr'>Faltam 15 min para fechar 90 min.</span><div class='bar'><i style='width:83%;background:#f0b323'></i></div></div>
 <p class='cap'>A barra de tempo acompanha o seu roteiro e avisa quando falta ou passa tempo.</p>
 <p>Para montar, clique em <b>Adicionar bloco</b> para cada parte da aula, na ordem em que ela acontece, e preencha:</p>
-<ul><li><b>Minutos:</b> quanto tempo você vai dedicar àquele tema. Se a parte costuma dar trabalho, como uma instalação, dê mais tempo.</li><li><b>Tema:</b> o assunto daquele momento, por exemplo variáveis ou comandos de repetição.</li><li><b>O que será passado:</b> em poucas palavras, o que você vai fazer: o que explica, quais slides mostra, que exemplo usa.</li><li><b>Links do material:</b> os links usados naquele momento (códigos, arquivos, instaladores). Você pode adicionar quantos precisar.</li></ul>
-<div class='fig' aria-hidden='true'><div class='bh'><span class='st'>0-10 min</span><div class='m'><label>Minutos</label><div class='fv'>10</div></div><div class='t'><label>Tema</label><div class='fv'>Variáveis</div></div></div><label>O que será passado</label><div class='fv'>Explicar o que é uma variável, mostrar os slides 1 e 2 e usar o exemplo da caixa que guarda um valor.</div><label style='margin-top:10px'>Link do material deste momento</label><div class='fv'>https://...</div></div>
+<ul><li><b>Minutos:</b> quanto tempo você vai dedicar àquele tema. Se a parte costuma dar trabalho, como uma instalação, dê mais tempo.</li><li><b>Tema:</b> o assunto daquele momento, por exemplo variáveis ou comandos de repetição.</li><li><b>O que será passado:</b> em poucas palavras, o que você vai fazer: o que explica, quais slides mostra, que exemplo usa.</li><li><b>Links do material:</b> os links usados naquele momento (códigos, arquivos, instaladores). Cada link tem um <b>título</b> (por exemplo, "Código da aula") e o <b>link</b> em si. Você pode adicionar quantos precisar.</li></ul>
+<div class='fig' aria-hidden='true'><div class='bh'><span class='st'>0-10 min</span><div class='m'><label>Minutos</label><div class='fv'>10</div></div><div class='t'><label>Tema</label><div class='fv'>Variáveis</div></div></div><label>O que será passado</label><div class='fv'>Explicar o que é uma variável, mostrar os slides 1 e 2 e usar o exemplo da caixa que guarda um valor.</div><label style='margin-top:10px'>Links do material deste momento</label><div class='grid' style='grid-template-columns:1fr 2fr;gap:10px'><div><label>Título</label><div class='fv'>Código da aula</div></div><div><label>Link</label><div class='fv'>https://...</div></div></div></div>
 <p class='cap'>Cada bloco é uma parte da aula, com tempo, tema, descrição e links.</p>
 <p>Em cada bloco existe também o espaço <b>O que pode dar errado</b>. Ele é opcional, mas muito útil: é onde você anota um problema provável e a solução. Por exemplo: o Unity não roda no computador do aluno; solução: passar acesso remoto com o AnyDesk. Quem já previu o problema não se atrapalha quando ele aparece. Uma boa fonte de ideias são os tropeços de aulas anteriores. Se naquela parte não há risco, é só deixar em branco.</p>
 <p>Dica: termine o roteiro com um bloco de desafio extra ou revisão. Ele aproveita bem quem acabou mais cedo e pode ser cortado se a aula atrasar.</p>
@@ -254,7 +257,7 @@ const Q=[
 const S={turma:'',dur:90,f:{id:'',mod:'',mes:'',dia:'',hora:'',prof:'',data:''},drive:'',q:{},blocks:[],succ:['']};
 Q.forEach(o=>S.q[o.k]={v:null,done:false,x:{}});
 S.blocks.push(nb());
-function nb(){return{min:10,title:'',desc:'',links:[''],risks:[{p:'',s:''}]}}
+function nb(){return{min:10,title:'',desc:'',links:[{d:'',u:''}],risks:[{p:'',s:''}]}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function get(p){return p.split('.').reduce((o,k)=>o?.[k],S)}
@@ -279,9 +282,9 @@ function render(){
     <div class="t"><label>Tema ${tip('O assunto desta parte da aula. Exemplos: variáveis, comandos de repetição, código de movimento do personagem.')}</label><input data-path="blocks.${i}.title" value="${esc(b.title)}" placeholder="Ex.: Variáveis"></div>
     <button class="noprint" data-act="delblk:${i}" aria-label="Remover bloco">Remover</button></div>
     ${inp(`blocks.${i}.desc`,'O que será passado '+tip('Descreva, em poucas palavras, o que você vai fazer nesta parte: o que vai explicar, quais slides vai mostrar e que exemplo vai usar.'),{t:1,ph:'Ex.: Explicar o que é uma variável, mostrar os slides 1 e 2 e usar o exemplo da caixa que guarda um valor.'})}
-    <div style="margin-top:12px"><label>Links do material deste momento (código, arquivo, instalador) ${tip('Links dos materiais usados neste momento da aula, como códigos, arquivos e instaladores. Você pode adicionar mais de um.')}</label>${b.links.map((l,j)=>`<div class="row lk"><input data-path="blocks.${i}.links.${j}" value="${esc(l)}" placeholder="Cole o link aqui">${b.links.length>1?`<button class="noprint" style="flex:0 0 auto" data-act="dellink:${i}:${j}" aria-label="Remover link">×</button>`:''}</div>`).join('')}<button class="noprint add" data-act="addlink:${i}">Adicionar link</button></div>
+    <details class="rk lkx" data-lblk="${i}" ${b.closedL?'':'open'}><summary><strong>Links do material deste momento (código, arquivo, instalador)</strong> ${tip('Links dos materiais usados neste momento da aula. Preencha um título (por exemplo, código da aula, slides ou instalador) e o link. Você pode adicionar mais de um.')}</summary>${b.links.map((l,j)=>`<div class="lkr">${inp(`blocks.${i}.links.${j}.d`,'Título '+tip('Escreva o que é este link, por exemplo: Código da aula, Slides ou Instalador do Unity. Este título aparece no PDF.'),{ph:'Ex.: Código da aula'})}${inp(`blocks.${i}.links.${j}.u`,'Link '+tip('Cole aqui o endereço do material, como o link de uma pasta do Drive ou de um repositório no GitHub.'),{ph:'Ex.: https://drive.google.com/drive/folders/...'})}<button class="noprint" data-act="dellink:${i}:${j}" aria-label="Remover link">×</button></div>`).join('')}<button class="noprint add" data-act="addlink:${i}">Adicionar link</button></details>
     <details class="rk" data-blk="${i}" ${b.closed?'':'open'}><summary><strong>O que pode dar errado (opcional)</strong> ${tip('Espaço para registrar problemas que podem acontecer nesta parte da aula e a solução de cada um. Exemplo: o aluno não conseguiu instalar o Unity, ou o Unity não roda no computador dele. Solução: passar o AnyDesk para ele usar o Unity.')}</summary>
-    ${b.risks.map((r,j)=>`<div class="r" style="margin-top:8px">${inp(`blocks.${i}.risks.${j}.p`,'Problema '+tip('Algo que pode dar errado nesta parte da aula. Ex.: o aluno não conseguiu instalar o Unity.'))}${inp(`blocks.${i}.risks.${j}.s`,'Solução (com link, se houver) '+tip('O que você vai fazer se o problema acontecer. Ex.: passar acesso remoto com o AnyDesk para o aluno conseguir usar o Unity.'))}<button class="noprint" style="align-self:end" data-act="delrk:${i}:${j}" aria-label="Remover problema">×</button></div>`).join('')}
+    ${b.risks.map((r,j)=>`<div class="r" style="margin-top:8px">${inp(`blocks.${i}.risks.${j}.p`,'Problema '+tip('Algo que pode dar errado nesta parte da aula. Ex.: o aluno não conseguiu instalar o Unity.'),{ph:'Ex.: O aluno não conseguiu instalar o Unity.'})}${inp(`blocks.${i}.risks.${j}.s`,'Solução (com link, se houver) '+tip('O que você vai fazer se o problema acontecer. Ex.: passar acesso remoto com o AnyDesk para o aluno conseguir usar o Unity.'),{ph:'Ex.: Passar acesso remoto do AnyDesk'})}<button class="noprint" style="align-self:end" data-act="delrk:${i}:${j}" aria-label="Remover problema">×</button></div>`).join('')}
     <button class="noprint add" data-act="addrk:${i}">Adicionar problema</button></details></div>`).join('');
   $('#succ').innerHTML=S.succ.map((s,i)=>`<div class="row" style="margin-bottom:8px;align-items:center"><input data-path="succ.${i}" value="${esc(s)}" placeholder="Ex.: Instalou o Unity e rodou o projeto"><button class="noprint" style="flex:0 0 auto" data-act="delsucc:${i}" aria-label="Remover item">×</button></div>`).join('');
   upd();
@@ -319,7 +322,7 @@ document.addEventListener('click',e=>{
   if(a==='ans'){S.q[x].v=y==='1';if(y==='0')S.q[x].done=false}
   else if(a==='addblk')S.blocks.push(nb());
   else if(a==='delblk')S.blocks.splice(+x,1);
-  else if(a==='addlink')S.blocks[+x].links.push('');
+  else if(a==='addlink')S.blocks[+x].links.push({d:'',u:''});
   else if(a==='dellink')S.blocks[+x].links.splice(+y,1);
   else if(a==='addrk')S.blocks[+x].risks.push({p:'',s:''});
   else if(a==='delrk'){S.blocks[+x].risks.splice(+y,1);}
@@ -345,7 +348,7 @@ function applyPlan(d){
   S.turma=String(P.turma||'');S.dur=P.dur||90;S.drive=String(P.drive||'');
   S.f={id:'',mod:'',mes:'',dia:'',hora:'',prof:'',data:''};Object.keys(S.f).forEach(k=>{S.f[k]=String((P.f||{})[k]||'')});
   Q.forEach(o=>{const q=(P.q||{})[o.k]||{};S.q[o.k]={v:q.v===true?true:q.v===false?false:null,done:!!q.done,x:{}}});
-  S.blocks=(Array.isArray(P.blocks)&&P.blocks.length?P.blocks:[nb()]).map(b=>({min:b.min??10,title:String(b.title||''),desc:String(b.desc||''),links:Array.isArray(b.links)&&b.links.length?b.links.map(String):[String(b.link||'')],closed:!!b.closed,risks:(Array.isArray(b.risks)?b.risks:[]).map(r=>({p:String(r.p||''),s:String(r.s||'')})).filter(r=>r.p.trim()||r.s.trim())}));
+  S.blocks=(Array.isArray(P.blocks)&&P.blocks.length?P.blocks:[nb()]).map(b=>({min:b.min??10,title:String(b.title||''),desc:String(b.desc||''),links:(Array.isArray(b.links)?b.links:(b.link?[b.link]:[])).map(l=>l&&typeof l==='object'?{d:String(l.d||''),u:String(l.u||'')}:{d:'',u:String(l||'')}).filter(l=>l.d.trim()||l.u.trim()),closed:!!b.closed,risks:(Array.isArray(b.risks)?b.risks:[]).map(r=>({p:String(r.p||''),s:String(r.s||'')})).filter(r=>r.p.trim()||r.s.trim())}));
   S.succ=Array.isArray(P.succ)&&P.succ.length?P.succ.map(String):[''];
   render();
   document.querySelectorAll('[data-path]').forEach(e=>{const v=get(e.dataset.path);e.value=v==null?'':v});
@@ -365,16 +368,16 @@ document.querySelectorAll('[data-tip]').forEach(l=>l.insertAdjacentHTML('beforee
 function fixTip(e){const t=e.target.closest&&e.target.closest('.tip');if(!t)return;const tt=t.querySelector('.tt');tt.style.left='-8px';tt.style.right='auto';const r=tt.getBoundingClientRect();if(r.right>innerWidth-8){tt.style.left='auto';tt.style.right='-8px'}}
 document.addEventListener('mouseover',fixTip);document.addEventListener('focusin',fixTip);
 $('#guide').addEventListener('close',showGuide);
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.blk!==undefined&&S.blocks[+d.dataset.blk])S.blocks[+d.dataset.blk].closed=!d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.blk!==undefined&&S.blocks[+d.dataset.blk])S.blocks[+d.dataset.blk].closed=!d.open;if(d.dataset&&d.dataset.lblk!==undefined&&S.blocks[+d.dataset.lblk])S.blocks[+d.dataset.lblk].closedL=!d.open},true);
 function flash(t,e){const m=$('#smsg');m.textContent=t;m.className='hint '+(e?'er':'ok')}
 const EX={turma:'#10000 - CYO2 / JUN / SEG / 08:30 / Maria Souza',dur:90,drive:'https://exemplo.com/materiais-variaveis-condicionais',
 f:{id:'10000',mod:'CYO2',mes:'JUN',dia:'SEG',hora:'08:30',prof:'Maria Souza',data:'2026-11-02'},
 q:{falta:{v:true,done:true,x:{}},proj:{v:true,done:true,x:{}},cod:{v:true,done:true,x:{}},inst:{v:false,done:false,x:{}},arq:{v:true,done:true,x:{}},atr:{v:false,done:false,x:{}}},
 blocks:[
-{min:10,title:'Boas-vindas e revisão',desc:'Receber a turma, retomar o projeto da aula passada e entregar o projeto base ao aluno que faltou.',links:['https://exemplo.com/projeto-base'],risks:[]},
-{min:10,title:'O que é uma variável',desc:'Explicar variável com o exemplo da caixa com etiqueta que guarda um valor, mostrando os slides 1 e 2.',links:['https://exemplo.com/slides-variaveis'],risks:[{p:'Os alunos confundem o nome da variável com o valor guardado.',s:'Voltar ao exemplo da caixa e pedir que digam em voz alta o que está dentro dela.'}]},
-{min:20,title:'Criando variáveis no Unity',desc:'Criar no script do jogo as variáveis vida e pontos e mostrar os valores no Console.',links:['https://exemplo.com/codigo-variaveis'],risks:[{p:'O Unity não abre no computador do aluno.',s:'Passar acesso remoto com o AnyDesk para o aluno conseguir usar o Unity.'}]},
-{min:20,title:'Condicionais: se e senão',desc:'Explicar o if e o else com o exemplo da porta que só abre se tiver a chave. Escrever a condição vida menor ou igual a zero.',links:['https://exemplo.com/codigo-condicionais'],risks:[{p:'Os alunos trocam = por == na condição.',s:'Mostrar a diferença no quadro e conferir o código pelo link.'}]},
+{min:10,title:'Boas-vindas e revisão',desc:'Receber a turma, retomar o projeto da aula passada e entregar o projeto base ao aluno que faltou.',links:[{d:'Projeto base',u:'https://exemplo.com/projeto-base'}],risks:[]},
+{min:10,title:'O que é uma variável',desc:'Explicar variável com o exemplo da caixa com etiqueta que guarda um valor, mostrando os slides 1 e 2.',links:[{d:'Slides da aula',u:'https://exemplo.com/slides-variaveis'}],risks:[{p:'Os alunos confundem o nome da variável com o valor guardado.',s:'Voltar ao exemplo da caixa e pedir que digam em voz alta o que está dentro dela.'}]},
+{min:20,title:'Criando variáveis no Unity',desc:'Criar no script do jogo as variáveis vida e pontos e mostrar os valores no Console.',links:[{d:'Instalador do Unity',u:'https://exemplo.com/instalador-unity'},{d:'Código das variáveis',u:'https://exemplo.com/codigo-variaveis'}],risks:[{p:'O Unity não abre no computador do aluno.',s:'Passar acesso remoto com o AnyDesk para o aluno conseguir usar o Unity.'}]},
+{min:20,title:'Condicionais: se e senão',desc:'Explicar o if e o else com o exemplo da porta que só abre se tiver a chave. Escrever a condição vida menor ou igual a zero.',links:[{d:'Código das condicionais',u:'https://exemplo.com/codigo-condicionais'}],risks:[{p:'Os alunos trocam = por == na condição.',s:'Mostrar a diferença no quadro e conferir o código pelo link.'}]},
 {min:20,title:'Prática no jogo',desc:'Os alunos fazem o personagem perder vida ao tocar no obstáculo e mostrar Fim de jogo quando a vida chegar a zero.',links:[],risks:[]},
 {min:10,title:'Desafio extra e fechamento',desc:'Desafio para quem terminar: criar uma segunda condição, como ganhar bônus ao passar de 100 pontos. Fechar revisando o que foi aprendido.',links:[],risks:[]}],
 succ:['O aluno instalou o Unity e abriu o projeto.','O aluno criou as variáveis vida e pontos.','O aluno usou uma condição (if) para mostrar Fim de jogo.']};
@@ -383,13 +386,13 @@ function planHtml(D){
   const f=D.f,dur=+D.dur||90,E=esc;
   const info=[['Turma','#'+f.id],['Módulo'+(f.mes?' (início '+f.mes+')':''),f.mod],['Professor',f.prof],['Dia e horário',f.dia+' - '+f.hora],['Data da aula',f.data?f.data.split('-').reverse().join('/'):'Não informada'],['Duração',dur+' min']];
   const it=Q.filter(o=>D.q[o.k].v===true&&D.q[o.k].done);let t=0;
-  const blocks=D.blocks.map(b=>{const m=+b.min||0,tag=t+'-'+(t+m)+' min';t+=m;const lk=b.links.map(l=>l.trim()).filter(Boolean),rs=b.risks.filter(r=>r.p.trim());
-    return `<div class='pp-blk'><div class='pp-bh'><span class='pp-pill'>${tag}</span><b>${E(b.title||'Sem título')}</b></div><p>${E(b.desc)}</p>${lk.map(l=>`<p class='pp-lk'>Link: ${E(l)}</p>`).join('')}${rs.length?`<div class='pp-rk'><b>O que pode dar errado</b>${rs.map(r=>`<p><b>Problema:</b> ${E(r.p)}${r.s.trim()?`<br>Solução: ${E(r.s)}`:''}</p>`).join('')}</div>`:''}</div>`}).join('');
+  const blocks=D.blocks.map(b=>{const m=+b.min||0,tag=t+'-'+(t+m)+' min';t+=m;const lk=b.links.map(l=>({d:String(l.d||'').trim(),u:String(l.u||'').trim()})).filter(l=>l.d||l.u),nn=lk.filter(l=>!l.d&&fixUrl(l.u)).length;let ni=0;const rs=b.risks.filter(r=>r.p.trim());
+    return `<div class='pp-blk'><div class='pp-bh'><span class='pp-pill'>${tag}</span><b>${E(b.title||'Sem título')}</b></div><p>${E(b.desc)}</p>${lk.map(l=>`<p class='pp-lk'>${l.d?`<span style='color:#3a3b4d'>${E(l.d)}:</span> `:''}${fixUrl(l.u)?'<u>Abrir link'+(!l.d&&nn>1?' '+(++ni):'')+'</u>':(l.d?'':'Link: ')+E(l.u)}</p>`).join('')}${rs.length?`<div class='pp-rk'><b>O que pode dar errado</b>${rs.map(r=>`<p><b>Problema:</b> ${E(r.p)}${r.s.trim()?`<br>Solução: ${E(r.s)}`:''}</p>`).join('')}</div>`:''}</div>`}).join('');
   return `<div class='pp'><div class='pp-top'></div><div class='pp-hero'><h4>Plano de preparo de aula</h4><p>Programação e Robótica</p></div><div class='pp-body'>
 <div class='pp-info'>${info.map(c=>`<div><small>${E(c[0])}</small><b>${E(c[1])}</b></div>`).join('')}</div>
 <h5 class='pp-h'>Plano pré-aula</h5>${it.length?it.map(o=>`<div class='pp-chk'><i>✓</i><span>${E(o.a)}</span></div>`).join(''):'<p>Nenhuma preparação específica necessária.</p>'}
 <h5 class='pp-h'>Roteiro da aula</h5>${blocks}
-${D.drive.trim()?`<h5 class='pp-h'>Materiais da aula</h5><p class='pp-lk'>${E(D.drive.trim())}</p>`:''}
+${D.drive.trim()?`<h5 class='pp-h'>Materiais da aula</h5><p class='pp-lk'>${fixUrl(D.drive.trim())?'Abrir materiais da aula':E(D.drive.trim())}</p>`:''}
 <h5 class='pp-h'>Aula de sucesso</h5>${D.succ.filter(x=>x.trim()).map(x=>`<div class='pp-chk g'><i>✓</i><span>${E(x)}</span></div>`).join('')}
 </div></div>`;
 }
@@ -414,6 +417,7 @@ async function exDownload(){
   if(dl){try{await dl.save({filename:name,data:await bl.arrayBuffer()})}catch(e){}return}
   const a=document.createElement('a');a.href=exUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
+function fixUrl(l){l=String(l||'').trim();if(/^https?:\/\/\S+$/i.test(l))return l;if(/^(www\.)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(l))return 'https://'+l;return null}
 function buildDoc(S,J){
   const f=S.f,dur=+S.dur||90,doc=new J({unit:'mm',format:'a4'});
   const NAVY=[45,44,112],RED=[232,23,63],INK=[58,59,77],SOFT=[107,109,128],LINE=[223,226,234],BG=[247,248,251],TINT=[238,238,250],AMB=[254,241,196],AMBT=[138,90,0],GRN=[29,122,69];
@@ -422,6 +426,13 @@ function buildDoc(S,J){
   const wrap=(t,sz,b,w)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);return doc.splitTextToSize(String(t),w)};
   const put=(ls,x,sz,b,c,link)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);ink(c);ls.forEach(l=>{doc.text(l,x,y+sz*0.3);if(link)doc.link(x,y,TW,sz*LH,{url:link});y+=sz*LH})};
   const tick=(cx,cy,k)=>{stroke([255,255,255]);doc.setLineWidth(0.5);doc.line(cx-k,cy,cx-k*0.3,cy+k*0.7);doc.line(cx-k*0.3,cy+k*0.7,cx+k,cy-k*0.8)};
+  const linkLine=(t,u,x,sz,d,w)=>{
+    let lx=x;
+    if(d){const ls=wrap(d+':',sz,false,(w||TW)-26);ls.slice(0,-1).forEach(l=>put([l],x,sz,false,INK));const last=ls[ls.length-1];doc.setFont('helvetica','normal');doc.setFontSize(sz);ink(INK);doc.text(last,x,y+sz*0.3);lx=x+doc.getTextWidth(last)+1.5}
+    doc.setFont('helvetica','bold');doc.setFontSize(sz);ink(RED);const wd=doc.getTextWidth(t),by=y+sz*0.3;doc.text(t,lx,by);stroke(RED);doc.setLineWidth(0.25);doc.line(lx,by+0.7,lx+wd,by+0.7);doc.link(lx,y,wd,sz*LH,{url:u});y+=sz*LH};
+  const mkLinks=(arr,w)=>{const it=arr.map(l=>({d:String((l&&l.d)||'').trim(),u:String((l&&l.u)||'').trim()})).filter(l=>l.d||l.u),us=it.map(l=>fixUrl(l.u)),nn=it.filter((l,k)=>us[k]&&!l.d).length;let i=0;
+    return it.map((l,k)=>{const u=us[k];if(u){const lab='Abrir link'+(nn>1&&!l.d?' '+(++i):'');return {ls:l.d?wrap(l.d+':',9,false,w-26):[lab],url:u,lab,d:l.d}}
+      return {ls:wrap((l.d?l.d+': ':'Link: ')+l.u,9,false,w),url:null}})};
   const page=()=>{doc.addPage();fill(RED);doc.rect(0,0,210,1.5,'F');y=16};
   const need=h=>{if(y+h>BOT)page()};
   const head=t=>{need(14);y+=3;fill(RED);doc.roundedRect(M,y,1.8,6.5,0.9,0.9,'F');put([t],M+5,13,true,NAVY);y+=2.5};
@@ -445,20 +456,41 @@ function buildDoc(S,J){
   S.blocks.forEach(b=>{
     const m=+b.min||0,tag=t+'-'+(t+m)+' min';t+=m;
     doc.setFont('helvetica','bold');doc.setFontSize(9);const pw=doc.getTextWidth(tag)+8,IW=TW-10;
-    const tl=wrap(b.title||'Sem título',11,true,IW-pw-4),dl2=wrap(b.desc,9.5,false,IW),lks=b.links.map(l=>l.trim()).filter(Boolean).map(l=>({ls:wrap('Link: '+l,9,false,IW),url:/^https?:/i.test(l)?l:null})),rs=b.risks.filter(r=>r.p.trim());
-    const rl=rs.map(r=>({p:wrap('Problema: '+r.p,9,true,IW-8),s:r.s.trim()?wrap('Solução: '+r.s,9,false,IW-8):[]}));
-    const hh=Math.max(6.5,tl.length*11*LH);
-    let H=5+hh+2+dl2.length*9.5*LH+(lks.length?1.5+lks.reduce((a,k)=>a+k.ls.length*9*LH+0.8,0):0)+5;
-    if(rl.length)H+=3+5+rl.reduce((a,r)=>a+(r.p.length+r.s.length)*9*LH+2,0)+1;
-    need(Math.min(H,60));
-    const y0=y;fill([255,255,255]);stroke(LINE);doc.setLineWidth(0.3);doc.roundedRect(M,y0,TW,H,2.5,2.5,'FD');fill(RED);doc.roundedRect(M,y0+3,1.6,H-6,0.8,0.8,'F');
-    fill(TINT);doc.roundedRect(M+5,y0+5,pw,6.5,3.25,3.25,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);ink(NAVY);doc.text(tag,M+9,y0+9.4);
-    y=y0+5+(hh-tl.length*11*LH)/2;put(tl,M+5+pw+4,11,true,NAVY);y=y0+5+hh+2;
-    put(dl2,M+5,9.5,false,INK);
-    if(lks.length){y+=1.5;lks.forEach(k=>{put(k.ls,M+5,9,false,RED,k.url);y+=0.8})}
-    if(rl.length){y+=3;const bh=5+rl.reduce((a,r)=>a+(r.p.length+r.s.length)*9*LH+2,0)+1;fill(AMB);doc.roundedRect(M+5,y,IW,bh,2,2,'F');y+=2.5;put(['O que pode dar errado'],M+9,8.5,true,AMBT);y+=0.5;rl.forEach(r=>{put(r.p,M+9,9,true,INK);put(r.s,M+9,9,false,INK);y+=2})}
-    y=y0+H+4});
-  if(S.drive.trim()){head('Materiais da aula');const ls=wrap(S.drive.trim(),10,false,TW);need(ls.length*10*LH+2);put(ls,M,10,false,RED,/^https?:/i.test(S.drive.trim())?S.drive.trim():null);y+=2}
+    const tl=wrap(b.title||'Sem título',11,true,IW-pw-4),dl2=wrap(b.desc,9.5,false,IW),lks=mkLinks(b.links,IW),rs=b.risks.filter(r=>r.p.trim());
+    const hh=Math.max(6.5,tl.length*11*LH),A=[],nop=()=>{};
+    A.push({h:hh+2,draw:y0=>{fill(TINT);doc.roundedRect(M+5,y0,pw,6.5,3.25,3.25,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);ink(NAVY);doc.text(tag,M+9,y0+4.4);y=y0+(hh-tl.length*11*LH)/2;put(tl,M+5+pw+4,11,true,NAVY)}});
+    dl2.forEach(l=>A.push({h:9.5*LH,draw:y0=>{y=y0;put([l],M+5,9.5,false,INK)}}));
+    if(lks.length){A.push({h:1.5,draw:nop});lks.forEach(k=>A.push({h:k.ls.length*9*LH+0.8,draw:y0=>{y=y0;if(k.url)linkLine(k.lab,k.url,M+5,9,k.d,IW);else put(k.ls,M+5,9,false,INK)}}))}
+    if(rs.length){
+      A.push({h:3,draw:nop});
+      A.push({r:1,lab:1,h:2.5+8.5*LH+0.5,draw:y0=>{y=y0+2.5;put(['O que pode dar errado'],M+9,8.5,true,AMBT)}});
+      rs.forEach(r=>{
+        wrap('Problema: '+r.p,9,true,IW-8).forEach(l=>A.push({r:1,h:9*LH,draw:y0=>{y=y0;put([l],M+9,9,true,INK)}}));
+        if(r.s.trim())wrap('Solução: '+r.s,9,false,IW-8).forEach(l=>A.push({r:1,h:9*LH,draw:y0=>{y=y0;put([l],M+9,9,false,INK)}}));
+        A.push({r:1,h:2,draw:nop});
+      });
+      A.push({r:1,h:1,draw:nop});
+    }
+    // o bloco pode ocupar várias páginas: é desenhado em pedaços
+    let i=0;
+    while(i<A.length){
+      const fresh=y<=16.5,avail=BOT-y-10;let j=i,used=0;
+      while(j<A.length&&used+A[j].h<=avail){used+=A[j].h;j++}
+      if(j>i+1&&j<A.length&&A[j-1].lab)j--;
+      if(j===i||(i===0&&j<=1&&j<A.length)){if(!fresh){page();continue}if(j===i)j=i+1}
+      used=A.slice(i,j).reduce((a,x)=>a+x.h,0);
+      const H=used+10,y0=y;
+      fill([255,255,255]);stroke(LINE);doc.setLineWidth(0.3);doc.roundedRect(M,y0,TW,H,2.5,2.5,'FD');fill(RED);doc.roundedRect(M,y0+3,1.6,H-6,0.8,0.8,'F');
+      let yy=y0+5,k=i;
+      while(k<j){
+        if(A[k].r){let e=k,hs=0;while(e<j&&A[e].r){hs+=A[e].h;e++}fill(AMB);doc.roundedRect(M+5,yy,IW,hs,2,2,'F');for(;k<e;k++){A[k].draw(yy);yy+=A[k].h}}
+        else{A[k].draw(yy);yy+=A[k].h;k++}
+      }
+      y=y0+H+4;i=j;
+      if(i<A.length)page();
+    }
+  });
+  if(S.drive.trim()){head('Materiais da aula');const u=fixUrl(S.drive.trim());if(u){need(10*LH+2);linkLine('Abrir materiais da aula',u,M,10)}else{const ls=wrap(S.drive.trim(),10,false,TW);need(ls.length*10*LH+2);put(ls,M,10,false,INK)}y+=2}
   head('Aula de sucesso');
   S.succ.filter(s=>s.trim()).forEach(s=>{const ls=wrap(s,10,false,TW-9);need(ls.length*10*LH+3);fill(GRN);doc.circle(M+3,y+2.6,2.5,'F');tick(M+3,y+2.6,1.1);const y0=y;put(ls,M+9,10,false,INK);y=Math.max(y,y0+6)+1});
   // rodapé
