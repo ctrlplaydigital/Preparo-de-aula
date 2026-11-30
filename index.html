@@ -63,6 +63,10 @@ button.lnk:hover{background:none;color:var(--acento)}
 .exnote{margin:0;padding:10px 24px;color:var(--suave);font-size:.875rem;border-bottom:1px solid var(--linha)}
 #xview{display:flex;flex-direction:column;flex:1;min-height:0}
 .exbar,.exnote{flex:none}
+#sdlg{width:min(480px,calc(100vw - 24px));height:fit-content;max-height:calc(100vh - 32px)}
+#sdlg .gb{flex:none;overflow:visible}
+.sv-opt{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:.9375rem;font-weight:400;color:var(--tinta);cursor:pointer}
+.sv-opt input{width:18px;height:18px;padding:0;flex:none;accent-color:var(--acento)}
 .xscroll{flex:1;min-height:0;overflow:auto;background:#eceef5;padding:16px}
 .pp{max-width:720px;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(20,20,60,.18);font-family:Arial,Helvetica,sans-serif;color:#3a3b4d;font-size:13px;line-height:1.45;overflow:hidden}
 .pp-top{height:6px;background:#e8173f}
@@ -243,6 +247,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p class='exnote'>Aula fictícia, criada só para este exemplo.</p>
 <p id='exmsg' class='hint er' hidden style='padding:8px 24px;margin:0'></p>
 <div id='xscroll' class='xscroll'><div id='xpaper'></div></div></div></dialog>
+<dialog id='sdlg' aria-labelledby='svt'><div class='gh'><h2 id='svt'>Salvar plano em PDF</h2><button data-act='svx'>Fechar</button></div>
+<div class='gb'><p style='margin-top:0'><b>Quer receber o plano por e-mail também?</b></p>
+<label class='sv-opt'><input type='radio' name='sv' value='nao' checked> Não, só baixar o PDF</label>
+<label class='sv-opt'><input type='radio' name='sv' value='sim'> Sim, enviar também por e-mail</label>
+<div id='svmailbox' hidden style='margin-top:12px'><label for='svmail'>Seu e-mail</label><input id='svmail' type='email' inputmode='email' autocomplete='email' placeholder='nome@exemplo.com'></div>
+<p id='svmsg' class='hint' hidden style='margin:12px 0 0'></p>
+<div class='row' style='margin-top:18px;justify-content:flex-end'><button data-act='svx' style='flex:0 0 auto'>Cancelar</button><button class='p' id='svgo' data-act='svgo' style='flex:0 0 auto'>Baixar PDF</button></div></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
@@ -328,7 +339,9 @@ document.addEventListener('click',e=>{
   else if(a==='delrk'){S.blocks[+x].risks.splice(+y,1);}
   else if(a==='addsucc')S.succ.push('');
   else if(a==='delsucc')S.succ.splice(+x,1);
-  else if(a==='pdf'){savePdf();return}
+  else if(a==='pdf'){openSave();return}
+  else if(a==='svx'){$('#sdlg').close();return}
+  else if(a==='svgo'){runSave();return}
   else if(a==='imp'){$('#imp').click();return}
   else if(a==='guide'){$('#guide').showModal();return}
   else if(a==='gclose'){$('#guide').close();return}
@@ -363,11 +376,13 @@ $('#imp').addEventListener('change',async e=>{
     applyPlan(d);flashI('Plano importado. Confira os dados e edite o que precisar.');
   }catch(err){flashI('Não encontrei os dados do plano neste arquivo. A importação só funciona com PDFs gerados por esta ferramenta.',1)}
 });
-document.addEventListener('click',e=>{if(e.target.id==='guide')e.target.close()});
+document.addEventListener('click',e=>{if(e.target.id==='guide'||e.target.id==='sdlg')e.target.close()});
 document.querySelectorAll('[data-tip]').forEach(l=>l.insertAdjacentHTML('beforeend',' '+tip(l.dataset.tip)));
 function fixTip(e){const t=e.target.closest&&e.target.closest('.tip');if(!t)return;const tt=t.querySelector('.tt');tt.style.left='-8px';tt.style.right='auto';const r=tt.getBoundingClientRect();if(r.right>innerWidth-8){tt.style.left='auto';tt.style.right='-8px'}}
 document.addEventListener('mouseover',fixTip);document.addEventListener('focusin',fixTip);
 $('#guide').addEventListener('close',showGuide);
+document.querySelectorAll('input[name=sv]').forEach(r=>r.addEventListener('change',()=>{if(svSync())$('#svmail').focus()}));
+$('#svmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSave()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.blk!==undefined&&S.blocks[+d.dataset.blk])S.blocks[+d.dataset.blk].closed=!d.open;if(d.dataset&&d.dataset.lblk!==undefined&&S.blocks[+d.dataset.lblk])S.blocks[+d.dataset.lblk].closedL=!d.open},true);
 function flash(t,e){const m=$('#smsg');m.textContent=t;m.className='hint '+(e?'er':'ok')}
 const EX={turma:'#10000 - CYO2 / JUN / SEG / 08:30 / Maria Souza',dur:90,drive:'https://exemplo.com/materiais-variaveis-condicionais',
@@ -500,17 +515,39 @@ function buildDoc(S,J){
     doc.setProperties({title:fn.replace(/\.pdf$/,''),subject:'Plano de preparo de aula',creator:'Preparo de aula',keywords:'PREPARO-DE-AULA:v1:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,S}))))});
   return {doc,fn};
 }
-async function savePdf(){
+// Para ativar o envio por e-mail, cole aqui o endereço do Apps Script (veja o arquivo apps-script-envio-email.gs)
+const EMAIL_ENDPOINT='https://script.google.com/macros/s/AKfycbzI6gf4N0oc9nGsTFNeWTQAXgdCykz-XDDEXQd4t5Wz404LV9wuD_LW5CL6ZK_mxgqI/exec';
+function svMsg(t,k){const m=$('#svmsg');m.hidden=!t;m.textContent=t||'';m.className='hint '+(k==='e'?'er':k==='o'?'ok':'')}
+function svSync(){const sim=document.querySelector('input[name=sv]:checked').value==='sim';$('#svmailbox').hidden=!sim;$('#svgo').textContent=sim?'Baixar e enviar':'Baixar PDF';return sim}
+function openSave(){
   if($('#savebtn').disabled)return;
+  document.querySelector('input[name=sv][value=nao]').checked=true;
+  let m='';try{m=localStorage.getItem('preparo_email')||''}catch(e){}
+  $('#svmail').value=m;svMsg('');$('#svgo').disabled=false;svSync();$('#sdlg').showModal();
+}
+async function runSave(){
+  const sim=svSync(),mail=$('#svmail').value.trim(),go=$('#svgo');
+  if(sim&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){svMsg('Digite um e-mail válido para receber o plano.','e');$('#svmail').focus();return}
   const J=window.jspdf&&window.jspdf.jsPDF;
-  if(!J){flash('Não foi possível carregar o gerador de PDF. Recarregue a página.',1);return}
-  let dl=null;try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
-  
-  const {doc,fn}=buildDoc(S,J);
+  if(!J){svMsg('Não foi possível carregar o gerador de PDF. Recarregue a página.','e');return}
+  go.disabled=true;svMsg('Gerando o PDF…');
+  let r,dl=null;
+  try{r=buildDoc(S,J)}catch(e){svMsg('Não foi possível gerar o PDF.','e');go.disabled=false;return}
+  try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
+  try{if(dl)await dl.save({filename:r.fn,data:r.doc.output('arraybuffer')});else r.doc.save(r.fn)}
+  catch(e){svMsg(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.','e');go.disabled=false;return}
+  if(!sim){$('#sdlg').close();flash('PDF salvo.');go.disabled=false;return}
+  if(!EMAIL_ENDPOINT){svMsg('PDF baixado. O envio por e-mail ainda não está configurado nesta página.','e');go.disabled=false;return}
+  svMsg('PDF baixado. Enviando por e-mail…');
   try{
-    if(dl)await dl.save({filename:fn,data:doc.output('arraybuffer')});else doc.save(fn);
-    flash('PDF salvo.');
-  }catch(e){flash(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o PDF.',1)}
+    const b64=r.doc.output('datauristring').split(',')[1];
+    const resp=await fetch(EMAIL_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao:'enviar_plano',email:mail,arquivo:r.fn,pdf:b64,turma:'#'+S.f.id,professor:S.f.prof,data:S.f.data})});
+    const res=await resp.json();if(!res.ok)throw new Error(res.erro||'Não foi possível enviar.');
+    try{localStorage.setItem('preparo_email',mail)}catch(e){}
+    svMsg('PDF baixado e enviado para '+mail+'.','o');
+    setTimeout(()=>{if($('#sdlg').open){$('#sdlg').close();flash('PDF salvo e enviado para '+mail+'.')}},2500);
+  }catch(e){svMsg('O PDF foi baixado, mas o e-mail não foi enviado: '+(e.message||'tente de novo.'),'e')}
+  go.disabled=false;
 }
 document.addEventListener('change',e=>{const a=e.target.dataset.act;if(a&&a.startsWith('done:')){S.q[a.split(':')[1]].done=e.target.checked;upd()}});
 render();
